@@ -12,6 +12,8 @@ import kotlinx.coroutines.launch
  */
 internal enum class PlayerCommand {
     SeekBack,
+    ArrowSeekBack,
+    ArrowSeekForward,
     SeekForward,
     VolumeUp,
     VolumeDown,

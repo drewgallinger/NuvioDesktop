@@ -621,6 +621,10 @@ internal fun settingsSearchEntries(
                 stringResource(Res.string.settings_playback_hold_to_speed),
                 stringResource(Res.string.settings_playback_hold_to_speed_description),
             ) else null,
+            if (isDesktop) PlaybackSearchRow(
+                "arrow-seek",
+                stringResource(Res.string.settings_playback_arrow_seek),
+            ) else null,
             if (!isDesktop) PlaybackSearchRow(
                 "touch-gestures",
                 stringResource(Res.string.settings_playback_touch_gestures),

@@ -16,6 +16,7 @@ import androidx.compose.runtime.setValue
 import androidx.compose.ui.Modifier
 import androidx.compose.ui.unit.dp
 import com.nuvio.app.features.player.PlayerSettingsRepository
+import com.nuvio.app.features.player.ArrowSeekInterval
 import com.nuvio.app.features.player.formatPlaybackSpeedLabel
 import com.nuvio.app.isDesktop
 import nuvio.composeapp.generated.resources.*
@@ -27,6 +28,7 @@ internal fun PlaybackInterfaceSettings(
     isTablet: Boolean,
     settings: PlayerSettingsUiState,
 ) {
+    var showArrowSeekDialog by remember { mutableStateOf(false) }
     var showHoldToSpeedValueDialog by remember { mutableStateOf(false) }
     Column(verticalArrangement = Arrangement.spacedBy(if (isTablet) 18.dp else 12.dp)) {
         SettingsSection(
@@ -75,8 +77,18 @@ internal fun PlaybackInterfaceSettings(
                     isTablet = isTablet,
                     onCheckedChange = PlayerSettingsRepository::setShowParentalGuide,
                 )
-                if (!isDesktop) {
-                    SettingsGroupDivider(isTablet = isTablet)
+                SettingsGroupDivider(isTablet = isTablet)
+                if (isDesktop) {
+                    SettingsNavigationRow(
+                        title = stringResource(Res.string.settings_playback_arrow_seek),
+                        description = stringResource(
+                            Res.string.settings_playback_seek_seconds, settings.arrowSeekInterval.seconds,
+                        ),
+                        enabled = !settings.externalPlayerEnabled,
+                        isTablet = isTablet,
+                        onClick = { showArrowSeekDialog = true },
+                    )
+                } else {
                     SettingsSwitchRow(
                         title = stringResource(Res.string.settings_playback_touch_gestures),
                         description = stringResource(Res.string.settings_playback_touch_gestures_description),
@@ -126,6 +138,20 @@ internal fun PlaybackInterfaceSettings(
                 )
             }
         }
+    }
+
+    if (showArrowSeekDialog) {
+        SettingsChoiceDialog(
+            title = stringResource(Res.string.settings_playback_arrow_seek),
+            options = ArrowSeekInterval.entries,
+            selected = settings.arrowSeekInterval,
+            label = { stringResource(Res.string.settings_playback_seek_seconds, it.seconds) },
+            onSelect = { interval ->
+                PlayerSettingsRepository.setArrowSeekInterval(interval)
+                showArrowSeekDialog = false
+            },
+            onDismiss = { showArrowSeekDialog = false },
+        )
     }
 
     if (showHoldToSpeedValueDialog) {

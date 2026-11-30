@@ -33,6 +33,22 @@ fun snapToAllowedTimeout(value: Int): Int {
     return bestValue
 }
 
+enum class ArrowSeekInterval(val seconds: Int) {
+    FiveSeconds(5),
+    TenSeconds(10),
+    FifteenSeconds(15),
+    TwentySeconds(20),
+    TwentyFiveSeconds(25),
+    ThirtySeconds(30);
+
+    val milliseconds: Long get() = seconds * 1_000L
+
+    companion object {
+        fun fromSeconds(seconds: Int?): ArrowSeekInterval =
+            entries.firstOrNull { it.seconds == seconds } ?: TenSeconds
+    }
+}
+
 data class PlayerSettingsUiState(
     val useLegacyPlayerLayout: Boolean = false,
     val showLoadingOverlay: Boolean = true,
@@ -42,6 +58,7 @@ data class PlayerSettingsUiState(
     val resizeMode: PlayerResizeMode = PlayerResizeMode.Fit,
     val holdToSpeedEnabled: Boolean = true,
     val holdToSpeedValue: Float = 2f,
+    val arrowSeekInterval: ArrowSeekInterval = ArrowSeekInterval.TenSeconds,
     val touchGesturesEnabled: Boolean = true,
     val externalPlayerEnabled: Boolean = false,
     val externalPlayerForwardSubtitles: Boolean = false,
@@ -161,6 +178,7 @@ object PlayerSettingsRepository {
     private var resizeMode = PlayerResizeMode.Fit
     private var holdToSpeedEnabled = true
     private var holdToSpeedValue = 2f
+    private var arrowSeekInterval = ArrowSeekInterval.TenSeconds
     private var touchGesturesEnabled = true
     private var externalPlayerEnabled = false
     private var externalPlayerForwardSubtitles = false
@@ -267,6 +285,7 @@ object PlayerSettingsRepository {
         resizeMode = PlayerResizeMode.Fit
         holdToSpeedEnabled = true
         holdToSpeedValue = 2f
+        arrowSeekInterval = ArrowSeekInterval.TenSeconds
         touchGesturesEnabled = true
         externalPlayerEnabled = false
         externalPlayerForwardSubtitles = false
@@ -369,6 +388,7 @@ object PlayerSettingsRepository {
             ?: PlayerResizeMode.Fit
         holdToSpeedEnabled = PlayerSettingsStorage.loadHoldToSpeedEnabled() ?: true
         holdToSpeedValue = PlayerSettingsStorage.loadHoldToSpeedValue() ?: 2f
+        arrowSeekInterval = ArrowSeekInterval.fromSeconds(PlayerSettingsStorage.loadArrowSeekSeconds())
         touchGesturesEnabled = PlayerSettingsStorage.loadTouchGesturesEnabled() ?: true
         externalPlayerEnabled = if (AppFeaturePolicy.externalPlayerSupported) {
             PlayerSettingsStorage.loadExternalPlayerEnabled() ?: false
@@ -618,6 +638,14 @@ object PlayerSettingsRepository {
         holdToSpeedValue = normalized
         publish()
         PlayerSettingsStorage.saveHoldToSpeedValue(normalized)
+    }
+
+    fun setArrowSeekInterval(interval: ArrowSeekInterval) {
+        ensureLoaded()
+        if (arrowSeekInterval == interval) return
+        arrowSeekInterval = interval
+        publish()
+        PlayerSettingsStorage.saveArrowSeekSeconds(interval.seconds)
     }
 
     fun setTouchGesturesEnabled(enabled: Boolean) {
@@ -1454,6 +1482,7 @@ object PlayerSettingsRepository {
             resizeMode = resizeMode,
             holdToSpeedEnabled = holdToSpeedEnabled,
             holdToSpeedValue = holdToSpeedValue,
+            arrowSeekInterval = arrowSeekInterval,
             touchGesturesEnabled = touchGesturesEnabled,
             externalPlayerEnabled = externalPlayerEnabled && AppFeaturePolicy.externalPlayerSupported,
             externalPlayerForwardSubtitles = externalPlayerForwardSubtitles && AppFeaturePolicy.externalPlayerSupported,

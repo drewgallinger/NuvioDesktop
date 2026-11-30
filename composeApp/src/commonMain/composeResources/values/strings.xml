@@ -1184,6 +1184,8 @@
     <string name="settings_playback_player_preference_internal">Internal</string>
     <string name="settings_playback_player_preference_external">External</string>
     <string name="settings_playback_player_preference_description">Choose which player handles new playback.</string>
+    <string name="settings_playback_arrow_seek">Skip with arrow keys</string>
+    <string name="settings_playback_seek_seconds">%1$d seconds</string>
     <string name="settings_playback_hold_speed">Hold Speed</string>
     <string name="settings_playback_hold_to_speed">Hold To Speed</string>
     <string name="settings_playback_hold_to_speed_description">Long-press anywhere on the player surface to temporarily boost playback speed.</string>

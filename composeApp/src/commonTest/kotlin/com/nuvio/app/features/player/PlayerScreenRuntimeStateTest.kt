@@ -65,6 +65,27 @@ class PlayerScreenRuntimeStateTest {
     }
 
     @Test
+    fun bothArrowKeysUseTheSelectedIntervalWithoutRevealingControls() = runTest {
+        val runtime = PlayerScreenRuntime(testPlayerScreenArgs()).apply { scope = backgroundScope }
+        assertEquals(10, runtime.playerSettingsUiState.arrowSeekInterval.seconds)
+        for (seconds in 5..30 step 5) {
+            val interval = ArrowSeekInterval.fromSeconds(seconds)
+            runtime.playerSettingsUiState = runtime.playerSettingsUiState.copy(arrowSeekInterval = interval)
+
+            runtime.handlePlayerControlsAction(PlayerControlsAction.ArrowSeekBack)
+            assertEquals(GestureFeedbackIcon.SeekBackward, runtime.gestureFeedback?.icon)
+            assertEquals(listOf(seconds.toLong()), runtime.gestureFeedback?.messageArgs)
+            runtime.handlePlayerControlsAction(PlayerControlsAction.ArrowSeekForward)
+            assertEquals(GestureFeedbackIcon.SeekForward, runtime.gestureFeedback?.icon)
+            assertEquals(listOf(seconds.toLong()), runtime.gestureFeedback?.messageArgs)
+            assertFalse(runtime.controlsVisible)
+        }
+
+        runtime.handlePlayerControlsAction(PlayerControlsAction.SeekForward)
+        assertEquals(listOf(10L), runtime.gestureFeedback?.messageArgs)
+    }
+
+    @Test
     fun bufferedScrubKeepsReleasedPositionUntilThePlayerAcknowledgesIt() {
         val runtime = PlayerScreenRuntime(testPlayerScreenArgs())
         val buffering = PlayerPlaybackSnapshot(isLoading = true, positionMs = 30_000L, durationMs = 120_000L)

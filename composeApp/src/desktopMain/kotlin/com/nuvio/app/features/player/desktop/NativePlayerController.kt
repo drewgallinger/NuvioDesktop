@@ -639,6 +639,8 @@ internal class NativePlayerController(
             PlayerControlsAction.KeyboardSeekBack -> fallbackSeekBy(-10_000L)
             PlayerControlsAction.SeekForward,
             PlayerControlsAction.KeyboardSeekForward -> fallbackSeekBy(10_000L)
+            PlayerControlsAction.ArrowSeekBack -> fallbackSeekBy(-controlsState.arrowSeekInterval.milliseconds)
+            PlayerControlsAction.ArrowSeekForward -> fallbackSeekBy(controlsState.arrowSeekInterval.milliseconds)
             PlayerControlsAction.KeyboardVolumeDown -> adjustFallbackVolume(-10f)
             PlayerControlsAction.KeyboardVolumeUp -> adjustFallbackVolume(10f)
             PlayerControlsAction.PictureInPicture -> togglePictureInPictureFromShortcut()
@@ -1341,6 +1343,8 @@ private fun String.toPlayerControlsAction(): PlayerControlsAction? =
         "seekBack" -> PlayerControlsAction.SeekBack
         "keyboardSeekBack" -> PlayerControlsAction.KeyboardSeekBack
         "seekForward" -> PlayerControlsAction.SeekForward
+        "arrowSeekBack" -> PlayerControlsAction.ArrowSeekBack
+        "arrowSeekForward" -> PlayerControlsAction.ArrowSeekForward
         "keyboardSeekForward" -> PlayerControlsAction.KeyboardSeekForward
         "keyboardVolumeDown" -> PlayerControlsAction.KeyboardVolumeDown
         "keyboardVolumeUp" -> PlayerControlsAction.KeyboardVolumeUp
@@ -1389,6 +1393,8 @@ private fun PlayerControlsState.toControlsJson(isFullscreen: Boolean, onImageRea
         appendJsonField("resizeModeLabel", resizeModeLabel)
         append(',')
         appendJsonField("playbackSpeedLabel", playbackSpeedLabel)
+        append(',')
+        appendJsonField("arrowSeekSeconds", arrowSeekInterval.seconds)
         append(',')
         appendJsonField("holdToSpeedEnabled", holdToSpeedEnabled)
         append(',')

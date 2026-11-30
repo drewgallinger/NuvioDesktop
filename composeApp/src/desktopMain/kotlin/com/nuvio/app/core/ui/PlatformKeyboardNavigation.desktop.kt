@@ -289,8 +289,16 @@ actual fun PlatformKeyboardNavigationHost() {
 
             if (isPlayerActive) {
                 val command = when (direction) {
-                    ControllerDirection.Left -> PlayerCommand.SeekBack
-                    ControllerDirection.Right -> PlayerCommand.SeekForward
+                    ControllerDirection.Left -> if (event.modifiersEx == 0) {
+                        PlayerCommand.ArrowSeekBack
+                    } else {
+                        PlayerCommand.SeekBack
+                    }
+                    ControllerDirection.Right -> if (event.modifiersEx == 0) {
+                        PlayerCommand.ArrowSeekForward
+                    } else {
+                        PlayerCommand.SeekForward
+                    }
                     ControllerDirection.Up -> PlayerCommand.VolumeUp
                     ControllerDirection.Down -> PlayerCommand.VolumeDown
                 }

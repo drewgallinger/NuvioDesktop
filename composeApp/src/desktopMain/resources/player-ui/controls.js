@@ -227,6 +227,7 @@ let state = {
   pauseOverlayDescription: "",
   resizeModeLabel: "Fit",
   playbackSpeedLabel: "1x",
+  arrowSeekSeconds: 10,
   holdToSpeedEnabled: true,
   holdToSpeedValue: 2.0,
   isFullscreen: false,
@@ -652,6 +653,8 @@ const syncVolumeControl = () => {
 
 const seekToastLabel = command => {
   if (command === "seekBack" || command === "keyboardSeekBack") return "-10s";
+  if (command === "arrowSeekBack") return `-${state.arrowSeekSeconds}s`;
+  if (command === "arrowSeekForward") return `+${state.arrowSeekSeconds}s`;
   if (command === "seekForward" || command === "keyboardSeekForward") return "+10s";
   if (command === "pictureInPicture" || command === "pip") return state.pipLabel || "";
   return "";
@@ -2954,9 +2957,11 @@ const shortcutCommandForEvent = event => {
     case "KeyK":
       return "keyboardToggle";
     case "ArrowLeft":
+      return isShift ? "keyboardFineSeekBack" : "arrowSeekBack";
     case "KeyJ":
       return isShift ? "keyboardFineSeekBack" : "keyboardSeekBack";
     case "ArrowRight":
+      return isShift ? "keyboardFineSeekForward" : "arrowSeekForward";
     case "KeyL":
       return isShift ? "keyboardFineSeekForward" : "keyboardSeekForward";
     case "ArrowUp":

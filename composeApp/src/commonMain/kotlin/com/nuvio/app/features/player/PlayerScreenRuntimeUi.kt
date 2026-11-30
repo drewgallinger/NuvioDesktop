@@ -334,6 +334,7 @@ internal fun PlayerScreenRuntime.RenderPlayerRuntimeUi(
         pauseOverlayDescription = (activePauseDescription ?: activeStreamSubtitle).orEmpty(),
         resizeModeLabel = stringResource(resizeMode.labelRes),
         playbackSpeedLabel = formatPlaybackSpeedLabel(playbackSnapshot.playbackSpeed),
+        arrowSeekInterval = playerSettingsUiState.arrowSeekInterval,
         holdToSpeedEnabled = playerSettingsUiState.holdToSpeedEnabled && !partyControls.synced,
         holdToSpeedValue = playerSettingsUiState.holdToSpeedValue,
         subtitlesLabel = stringResource(Res.string.compose_player_subs),
@@ -993,7 +994,7 @@ private fun PlayerScreenRuntime.requestBack() {
     }
 }
 
-private fun PlayerScreenRuntime.handlePlayerControlsAction(action: PlayerControlsAction): Boolean {
+internal fun PlayerScreenRuntime.handlePlayerControlsAction(action: PlayerControlsAction): Boolean {
     playerControlsLog.d { "action=$action ${playerControlLogContext()}" }
     when (action) {
         PlayerControlsAction.ToggleChrome -> {
@@ -1010,6 +1011,10 @@ private fun PlayerScreenRuntime.handlePlayerControlsAction(action: PlayerControl
         PlayerControlsAction.SeekBack -> return seekFromNativeControls(-10_000L)
         PlayerControlsAction.KeyboardSeekBack -> return seekFromNativeControls(-10_000L, revealControls = false)
         PlayerControlsAction.SeekForward -> return seekFromNativeControls(10_000L)
+        PlayerControlsAction.ArrowSeekBack ->
+            return seekFromNativeControls(-playerSettingsUiState.arrowSeekInterval.milliseconds, revealControls = false)
+        PlayerControlsAction.ArrowSeekForward ->
+            return seekFromNativeControls(playerSettingsUiState.arrowSeekInterval.milliseconds, revealControls = false)
         PlayerControlsAction.KeyboardSeekForward -> return seekFromNativeControls(10_000L, revealControls = false)
         PlayerControlsAction.KeyboardVolumeDown,
         PlayerControlsAction.KeyboardVolumeUp -> {
@@ -1346,6 +1351,8 @@ private const val PLAYER_VOLUME_STEP = 0.05f
 internal fun PlayerScreenRuntime.handlePlayerControllerCommand(command: PlayerCommand): Boolean =
     when (command) {
         PlayerCommand.SeekBack -> seekPlayerBy(-10_000L)
+        PlayerCommand.ArrowSeekBack -> seekPlayerBy(-playerSettingsUiState.arrowSeekInterval.milliseconds)
+        PlayerCommand.ArrowSeekForward -> seekPlayerBy(playerSettingsUiState.arrowSeekInterval.milliseconds)
         PlayerCommand.SeekForward -> seekPlayerBy(10_000L)
         PlayerCommand.VolumeUp -> adjustPlayerVolume(PLAYER_VOLUME_STEP)
         PlayerCommand.VolumeDown -> adjustPlayerVolume(-PLAYER_VOLUME_STEP)
@@ -1382,7 +1389,7 @@ internal fun PlayerScreenRuntime.handlePlayerControllerCommand(command: PlayerCo
         }
     }
 
-/** Seeks through the current engine, showing the same +/-10s feedback as the keyboard shortcut. */
+/** Seeks through the current engine, showing feedback for the requested offset. */
 private fun PlayerScreenRuntime.seekPlayerBy(offsetMs: Long): Boolean {
     if (isPartySynced) {
         seekBy(offsetMs)

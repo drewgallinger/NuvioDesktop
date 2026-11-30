@@ -2,6 +2,9 @@ package com.nuvio.app.features.player
 
 import kotlinx.serialization.json.JsonObject
 
+// Keep the original preference and sync key for profiles that already set the right-arrow interval.
+internal const val ARROW_SEEK_SECONDS_KEY = "right_arrow_seek_seconds"
+
 internal expect object PlayerSettingsStorage {
     fun loadPendingExternalPlayback(): String?
     fun savePendingExternalPlayback(value: String?)
@@ -31,6 +34,8 @@ internal expect object PlayerSettingsStorage {
     fun saveHoldToSpeedEnabled(enabled: Boolean)
     fun loadHoldToSpeedValue(): Float?
     fun saveHoldToSpeedValue(speed: Float)
+    fun loadArrowSeekSeconds(): Int?
+    fun saveArrowSeekSeconds(seconds: Int)
     fun loadTouchGesturesEnabled(): Boolean?
     fun saveTouchGesturesEnabled(enabled: Boolean)
     fun loadExternalPlayerEnabled(): Boolean?
